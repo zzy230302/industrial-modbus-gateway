@@ -41,7 +41,7 @@
 | 电源 | 12V/1A 适配器（给变送器供电） |
 | 转换器 | 工业级 USB 转 RS485 模块 |
 
-完整 BOM 和接线图在阶段 5 补齐。
+购买清单（含搜索词）、接线方案、到货检查清单见 [docs/hardware.md](docs/hardware.md)。
 
 ## 快速开始（阶段 0）
 
@@ -52,6 +52,7 @@
 ## 文档索引
 
 - [软件安装清单](docs/setup.md)
+- [硬件配置与接线](docs/hardware.md)
 - [项目需求与施工规则（原始提示词）](docs/project-prompt.md)
 - [阶段讲解](docs/walkthrough/)
 
