@@ -1,0 +1,19 @@
+# 仓库内统一用 LF 存储文本文件；在 Windows 上检出时由 git 按需转换。
+* text=auto
+
+# Windows 批处理必须是 CRLF，否则 cmd 解析可能出错
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Shell 脚本必须是 LF，否则在 macOS/Linux 上报 "bad interpreter"
+*.sh  text eol=lf
+
+# Visual Studio 解决方案文件习惯用 CRLF
+*.sln text eol=crlf
+
+# 二进制文件不做任何转换
+*.png  binary
+*.jpg  binary
+*.pdf  binary
+*.bin  binary
+*.hex  binary

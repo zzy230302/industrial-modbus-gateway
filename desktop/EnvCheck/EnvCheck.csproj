@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 阶段 0：验证 WinForms + NuGet 环境的最小程序 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EnvCheck</RootNamespace>
+    <AssemblyName>EnvCheck</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 引用一个 NuGet 包，顺便验证 NuGet 还原能正常联网；上位机正式项目同样要用这个包 -->
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

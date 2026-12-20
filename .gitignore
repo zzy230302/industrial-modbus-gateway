@@ -1,0 +1,76 @@
+# ===== 操作系统 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 编辑器 =====
+.vscode/
+*.swp
+
+# ===== C / PC 端测试的编译产物 =====
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.out
+build/
+
+# ===== Keil MDK（只提交 .uvprojx 和 .uvoptx，其余是本机生成的） =====
+firmware/**/Objects/
+firmware/**/Listings/
+firmware/**/DebugConfig/
+firmware/**/RTE/_*/
+*.uvguix.*
+*.uvgui.*
+*.bak
+*.dep
+*.lnp
+*.axf
+*.htm
+*.map
+*.crf
+*.d
+*.__i
+*._ia
+*.lst
+*.iex
+*.scvd
+JLinkLog.txt
+EventRecorderStub.scvd
+
+# ===== STM32CubeIDE（备选工具链） =====
+firmware/**/Debug/
+firmware/**/Release/
+.metadata/
+*.launch
+
+# ===== Visual Studio / .NET =====
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+TestResults/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ===== 运行时数据（数据库、日志、导出文件不进仓库，需要的测试证据手动挑选放进 docs/ 或 tests/） =====
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+exports/
+
+# ===== 密钥与个人信息（项目规则：不提交） =====
+.env
+*.pem
+*.key
+secrets/
