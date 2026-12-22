@@ -1,6 +1,6 @@
 # firmware/
 
-STM32F407ZGT6 固件，阶段 2 开始填充。
+STM32F407ZGT6 固件，阶段 1 已实现 [Modbus RTU 协议层](modbus/)，板级驱动待阶段 2。
 
 计划分层（详见 `docs/project-prompt.md` 的「技术约定」）：
 

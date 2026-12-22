@@ -1,7 +1,7 @@
 # tools/
 
-Python 工具，阶段 1 开始填充：
+Python 工具：
 
-- 电脑通过 USB 转 RS485 直接读传感器（阶段 1）
+- [电脑直读变送器](read_sensor.py)（阶段 1），见[运行步骤](../docs/stage1.md)
 - Modbus RTU 从站模拟器 + 错误注入（阶段 3）
 - 硬件在环自动化测试脚本（阶段 3 起）

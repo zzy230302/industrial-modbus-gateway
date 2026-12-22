@@ -1,0 +1,14 @@
+{
+  "station": 1,
+  "baud": 9600,
+  "parity": "N",
+  "stopbits": 1,
+  "function": 4,
+  "start": 0,
+  "count": 2,
+  "temperature_index": 0,
+  "humidity_index": 1,
+  "temperature_divisor": 10,
+  "humidity_divisor": 10,
+  "negative_base": 10000
+}
