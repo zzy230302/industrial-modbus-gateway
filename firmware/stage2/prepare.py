@@ -1,0 +1,99 @@
+"""Extract the local HAL SDK and create an AC6 project from ATK experiment 26."""
+import argparse
+from pathlib import Path, PurePosixPath
+from zipfile import ZipFile
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent
+MDK = ROOT / "MDK"
+DEVICE = "CMSIS/Device/ST/STM32F4xx"
+HAL = "STM32F4xx_HAL_Driver"
+MODULES = "cortex gpio rcc rcc_ex uart dma dma_ex iwdg".split()
+
+
+def prepare(archive):
+    MDK.mkdir(exist_ok=True)
+    with ZipFile(archive) as z:
+        suffix = "/Projects/MDK-ARM/atk_f407.uvprojx"
+        prefix, = [n[:-len(suffix)] for n in z.namelist()
+                   if n.endswith(suffix) and "26 485" in n]
+        for n in z.namelist():
+            if not n.startswith(prefix + "/") or n.endswith("/"):
+                continue
+            rel = n[len(prefix)+1:]
+            if rel == "User/stm32f4xx_hal_conf.h":
+                rel = "stm32f4xx_hal_conf.h"
+            elif rel.startswith(("Drivers/CMSIS/", "Drivers/" + HAL + "/")):
+                rel = rel[len("Drivers/"):]
+            else:
+                continue
+            if ".." in PurePosixPath(rel).parts or "\\" in rel or ":" in rel:
+                raise ValueError(rel)
+            dest = ROOT / "SDK" / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            data = z.read(n)
+            if rel == "stm32f4xx_hal_conf.h":
+                enabled = {b"HAL_" + name + b"_MODULE_ENABLED" for name in
+                           b"RCC GPIO FLASH PWR DMA CORTEX IWDG UART".split()}
+                data = b"".join(line for line in data.splitlines(keepends=True)
+                                if not (line.startswith(b"#define HAL_") and
+                                        b"_MODULE_ENABLED" in line and
+                                        line.split()[1] not in enabled))
+            dest.write_bytes(data)
+        proj = ET.fromstring(z.read(prefix + suffix))
+        opts = ET.fromstring(z.read(prefix + suffix.replace("uvprojx", "uvoptx")))
+
+    target = proj.find("Targets/Target")
+    settings = {
+        "TargetName": "Gateway", "uAC6": "1", "pCCUsed": "",
+        "PackID": "Keil.STM32F4xx_DFP.3.1.1", "useUlib": "1",
+        "OutputDirectory": ".\\Objects\\", "ListingPath": ".\\Listings\\",
+        "OutputName": "gateway", "CreateHexFile": "1",
+        "Cads/Optim": "4", "Cads/v6Lang": "3",
+        "Cads/VariousControls/IncludePath": ";".join(
+            ["..", "..\\..\\modbus", "..\\SDK", "..\\SDK\\CMSIS\\Include",
+             "..\\SDK\\" + DEVICE.replace("/", "\\") + "\\Include",
+             "..\\SDK\\" + HAL + "\\Inc"]),
+    }
+    for key, value in settings.items():
+        target.find(".//" + key).text = value
+    cpu = target.find(".//Cpu")
+    cpu.text = cpu.text.replace("CLOCK(12000000)", "CLOCK(8000000)")
+    target.find(".//RegisterFile").text = r"..\SDK\CMSIS\Device\ST\STM32F4xx\Include\stm32f4xx.h"
+    target.find(".//SFDFile").text = r"$$Device:STM32F407ZGTx$CMSIS\SVD\STM32F407.svd"
+    for action in target.iter():
+        if action.tag.startswith("RunUserProg"):
+            action.text = "0"
+    groups = target.find("Groups")
+    groups.clear()
+    base = "../SDK/" + DEVICE + "/Source/Templates/"
+    driver = "../SDK/" + HAL + "/Src/stm32f4xx_hal"
+    for title, paths in {
+        "Gateway": ["../main.c", "../board.c", "../../modbus/rtu.c"],
+        "CMSIS": [base+"arm/startup_stm32f407xx.s", base+"system_stm32f4xx.c"],
+        "HAL": [driver+".c"] + [driver+"_"+m+".c" for m in MODULES],
+    }.items():
+        group = ET.SubElement(groups, "Group")
+        ET.SubElement(group, "GroupName").text = title
+        files = ET.SubElement(group, "Files")
+        for path in paths:
+            if not (MDK / path).is_file():
+                raise FileNotFoundError(path)
+            f = ET.SubElement(files, "File")
+            ET.SubElement(f, "FileName").text = Path(path).name
+            ET.SubElement(f, "FileType").text = "2" if path.endswith(".s") else "1"
+            ET.SubElement(f, "FilePath").text = path.replace("/", "\\")
+    opts.find("Target/TargetName").text = "Gateway"
+    for group in opts.findall("Group"):
+        opts.remove(group)
+    for root, ext in [(proj, "uvprojx"), (opts, "uvoptx")]:
+        ET.indent(root)
+        ET.ElementTree(root).write(MDK / ("gateway." + ext), encoding="utf-8",
+                                   xml_declaration=True, short_empty_elements=False)
+    print(MDK / "gateway.uvprojx")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path, help="正点原子标准例程 HAL 库版本 ZIP")
+    prepare(parser.parse_args().archive)
