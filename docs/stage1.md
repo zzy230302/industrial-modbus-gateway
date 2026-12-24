@@ -17,7 +17,7 @@ tests\modbus\run.bat
 python -m serial.tools.list_ports
 ```
 
-应看到 `PASS: 31 C checks`、`Ran 7 tests` 和 `OK`。记录插入转换器前的串口列表，空列表也正常。若找不到 cl，参考[阶段 0](setup.md)核对 C++ 桌面工作负载和命令行入口。
+应看到 `PASS: 31 C checks`、`Ran 7 tests` 和 `OK`，最后应显示 `test_real_frames` 通过。回放库与 Python 需要同为 64 位。记录插入转换器前的串口列表，空列表也正常。若找不到 cl，参考[阶段 0](setup.md)核对 C++ 桌面工作负载和命令行入口。
 
 ## 3. 接线和识别端口
 
@@ -55,6 +55,14 @@ python tools\read_sensor.py --port COM7 --samples 30
 |---|---|---|---|
 | C 协议层，[源码](../tests/modbus/test_rtu.c) | 手册帧逐字节相符，错误不覆盖输出，边界正确 | PASS: 31 C checks | 通过 |
 | Python 离线，[源码](../tests/modbus/test_sensor.py) | 换算、错误识别及候选文件策略正确 | Ran 7 tests，OK | 通过 |
-| 真实变送器 | 连续读取稳定，核对原始帧与换算 | 未检测到串口，未测 | 待验收 |
+| 真实变送器 | 连续读取稳定，核对原始帧与换算 | COM3 首帧成功，随后连续 30/30 次成功 | 通过 |
 
-单元测试使用手册样例和合成输入。T01 还需阶段 2 板端记录。
+前两项单元测试使用手册样例和合成输入。T01 还需阶段 2 板端记录。
+
+### 2026-12-24 电脑直连实测
+
+中盛 DC 5～36V 变送器，用户万用表测得供电约 +12V。Windows 识别 CH340 为 COM3，驱动 3.8.2023.2。使用默认配置，站号 1，9600 8N1，功能码 04，从地址 0 读 2 个寄存器。
+
+1. 执行 `python tools/read_sensor.py --port COM3`，[单独首帧](../tests/golden/first.json) 为 14.9 ℃、57.4 %RH。
+2. 加 `--samples 30` 连续采集，目标间隔 1000 ms，超时 200 ms，无重试。[原始记录](../tests/golden/pc30.jsonl) UTC 10:37:56.124595 至 10:38:25.475290，温度 14.8～14.9 ℃，湿度 56.4～57.3 %RH。30 条均通过帧检查。该短测验证通信，未校准测量精度。
+3. 选第 30 条为[基准](../tests/golden/zhongsheng.json)。运行 run.bat 时，[回放测试](../tests/modbus/replay.py) 用 ctypes 调用 PC 编译的 C 库，对首帧和连续 30 帧逐条核对请求、响应与寄存器，再用手册公式核对换算，31 条全部一致。

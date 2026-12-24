@@ -1,0 +1,26 @@
+{
+  "seq": 30,
+  "config": {
+    "station": 1,
+    "baud": 9600,
+    "parity": "N",
+    "stopbits": 1,
+    "function": 4,
+    "start": 0,
+    "count": 2,
+    "temperature_index": 0,
+    "humidity_index": 1,
+    "temperature_divisor": 10,
+    "humidity_divisor": 10,
+    "negative_base": 10000
+  },
+  "tx": "01 04 00 00 00 02 71 CB",
+  "rx": "01 04 04 00 94 02 35 7B 1F",
+  "registers": [
+    148,
+    565
+  ],
+  "temp_c": 14.8,
+  "rh_percent": 56.5,
+  "utc": "2026-12-24T10:38:25.475290+00:00"
+}
