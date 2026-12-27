@@ -36,6 +36,18 @@ public static class Protocol
     static void Check(bool ok) { if (!ok) throw new FormatException("字段不合法"); }
     static uint U(string value) => uint.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture);
     static int I(string value) => int.Parse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+    public static bool Diagnostic(string raw)
+    {
+        if (!raw.StartsWith("D6 ", StringComparison.Ordinal) || raw.Length < 6 ||
+            raw[^5]!='*' || raw[^4..]!=Crc(Encoding.ASCII.GetBytes(raw[..^5])).ToString("X4"))
+            return false;
+        var fields=raw[3..^5].Split(' ');
+        string[] keys=["ms=","stack_acq=","stack_tx=","stack_wd=","peak=","drop=","txerr="];
+        return fields.Length==keys.Length && fields.Select((f,i)=>
+            f.StartsWith(keys[i],StringComparison.Ordinal) &&
+            uint.TryParse(f[keys[i].Length..], NumberStyles.None,CultureInfo.InvariantCulture,out _)).All(x=>x);
+    }
+
     public static Report Parse(string raw)
     {
         Check(raw.Length is > 25 and <= 960 && raw[^5] == '*' && raw.All(c => c is >= ' ' and <= '~'));

@@ -45,6 +45,8 @@
 
 ## 快速开始
 
+阶段 6 开发中，详见[FreeRTOS 构建和实机验收步骤](docs/stage6.md)及[任务与中断讲解](docs/walkthrough/阶段6.md)。
+
 阶段 4 见[上位机启动与验收](docs/stage4.md)、[上报协议](docs/protocol.md)和[代码讲解](docs/walkthrough/阶段4.md)。
 
 阶段 3 见[双站接线、Keil 工程和 T02～T04](docs/stage3.md)。

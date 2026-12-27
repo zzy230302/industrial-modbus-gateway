@@ -31,7 +31,9 @@ uint32_t board_session_word(void)
 static UART_HandleTypeDef console, bus;
 static IWDG_HandleTypeDef watchdog;
 
+#ifndef GATEWAY_STAGE6
 void SysTick_Handler(void) { HAL_IncTick(); }
+#endif
 uint32_t board_ms(void) { return HAL_GetTick(); }
 void board_feed(void) { HAL_IWDG_Refresh(&watchdog); }
 
@@ -80,10 +82,18 @@ static void uart_init(UART_HandleTypeDef *h, USART_TypeDef *port, uint32_t baud)
     require(HAL_UART_Init(h));
 }
 
+#ifdef GATEWAY_STAGE6
+volatile uint32_t report_errors;
+#endif
 void board_log(const char *text)
 {
-    if (HAL_UART_Transmit(&console, (uint8_t *)text, (uint16_t)strlen(text), 100) != HAL_OK)
+    if (HAL_UART_Transmit(&console, (uint8_t *)text, (uint16_t)strlen(text), 100) != HAL_OK) {
+#ifdef GATEWAY_STAGE6
+        ++report_errors;
+#else
         NVIC_SystemReset();
+#endif
+    }
 }
 
 void board_init(void)
@@ -142,6 +152,10 @@ enum link_status board_exchange_timed(const uint8_t tx[8], uint8_t rx[256],
     HAL_GPIO_WritePin(GPIOG, GPIO_PIN_8, GPIO_PIN_RESET);
     if (sent != HAL_OK || !tc) return LINK_TX;
 
+#ifdef GATEWAY_STAGE6
+    extern enum link_status irq_receive(uint8_t *, size_t *, uint32_t);
+    return irq_receive(rx, len, timeout_ms);
+#else
     /* 8N1: 3.5 characters = 35 bits. Use cycle ticks to avoid 1 ms rounding. */
     const uint32_t gap = SENSOR_BAUD > 19200u ? (SystemCoreClock / 1000000u) * 1750u :
                          ((SystemCoreClock + SENSOR_BAUD - 1u) / SENSOR_BAUD) * 35u;
@@ -162,4 +176,5 @@ enum link_status board_exchange_timed(const uint8_t tx[8], uint8_t rx[256],
         }
     }
     return *len ? LINK_DEADLINE : LINK_OK; /* rtu_parse classifies zero bytes */
+#endif
 }

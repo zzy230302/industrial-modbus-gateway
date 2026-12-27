@@ -21,6 +21,11 @@ public sealed class Receiver(Storage store, Action<Update> post)
             post(new(line, Raw: line));
             return;
         }
+        if (Protocol.Diagnostic(line))
+        {
+            post(new("RTOS 诊断", Raw: line));
+            return;
+        }
         Report report;
         try { report = Protocol.Parse(line); }
         catch (Exception e) when (e is FormatException or OverflowException)

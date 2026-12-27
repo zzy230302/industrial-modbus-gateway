@@ -11,8 +11,10 @@ HAL = "STM32F4xx_HAL_Driver"
 MODULES = "cortex gpio rcc rcc_ex uart dma dma_ex iwdg".split()
 
 
-def prepare(archive, stage3=False, stage4=False):
-    name = "stage4" if stage4 else "stage3" if stage3 else "gateway"
+def prepare(archive, stage3=False, stage4=False, kernel=None):
+    if kernel:
+        stage4 = True
+    name = "stage6" if kernel else "stage4" if stage4 else "stage3" if stage3 else "gateway"
     root = ROOT.parent / name if stage3 or stage4 else ROOT
     MDK = root / "MDK"
     MDK.mkdir(exist_ok=True)
@@ -70,6 +72,24 @@ def prepare(archive, stage3=False, stage4=False):
         settings["OutputName"] = name
         settings["Cads/VariousControls/Define"] = "USE_HAL_DRIVER,STM32F407xx,GATEWAY_STAGE4"
         sources[0] = "../../stage3/main.c"
+    if kernel:
+        from hashlib import sha256
+        if sha256(kernel.read_bytes()).hexdigest() != "3150cc63b717c8a4c3abb004cb4c8d21ed2562d475fa49d4da392e3d591de36d":
+            raise ValueError("Expected FreeRTOS-Kernel V11.2.0 commit ZIP")
+        port = "portable/GCC/ARM_CM4F/"
+        files = ["tasks.c", "queue.c", "list.c", port+"port.c"]
+        with ZipFile(kernel) as z:
+            for n in z.namelist():
+                rel = n.partition("/")[2]
+                if rel in files + ["LICENSE.md", port+"portmacro.h"] or (
+                        rel.startswith("include/") and rel.endswith(".h")):
+                    dest = root / "SDK/FreeRTOS" / rel
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(z.read(n))
+        sources += ["../tasks_app.c", "../rx_irq.c"] + ["../SDK/FreeRTOS/"+f for f in files]
+        settings["TargetName"] = "GatewayStage6"
+        settings["Cads/VariousControls/Define"] += ",GATEWAY_STAGE6"
+        settings["Cads/VariousControls/IncludePath"] += r";..\SDK\FreeRTOS\include;..\SDK\FreeRTOS\portable\GCC\ARM_CM4F"
     for key, value in settings.items():
         target.find(".//" + key).text = value
     cpu = target.find(".//Cpu")
@@ -114,5 +134,6 @@ if __name__ == "__main__":
     stage = parser.add_mutually_exclusive_group()
     stage.add_argument("--stage3", action="store_true")
     stage.add_argument("--stage4", action="store_true")
+    stage.add_argument("--stage6", type=Path, metavar="KERNEL_ZIP")
     args = parser.parse_args()
-    prepare(args.archive, args.stage3, args.stage4)
+    prepare(args.archive, args.stage3, args.stage4, args.stage6)

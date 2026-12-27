@@ -62,12 +62,26 @@ static void run(device *d, unsigned seq)
     *p++ = '\r';
     *p++ = '\n';
     *p = 0;
+#ifdef GATEWAY_STAGE6
+    extern void publish(const char *);
+    publish(line);
+#else
     board_log(line);
+#endif
 }
 
+#ifdef GATEWAY_STAGE6
+#include "FreeRTOS.h"
+#include "task.h"
+extern void acquisition_alive(void);
+void acquisition(void *arg)
+{
+    (void)arg;
+#else
 int main(void)
 {
     board_init();
+#endif
     size_t cursor = 0;
     unsigned seq = 0;
     if (!poll_init(devices, stations, COUNT, board_ms())) {
@@ -86,6 +100,11 @@ int main(void)
 #endif
             run(d, ++seq);
         }
+#ifdef GATEWAY_STAGE6
+        acquisition_alive();
+        if (!d) vTaskDelay(1);
+#else
         board_feed();
+#endif
     }
 }

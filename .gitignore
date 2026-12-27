@@ -84,3 +84,6 @@ secrets/
 /firmware/stage4/SDK/
 *.db-wal
 *.db-shm
+
+/firmware/stage6/MDK/
+/firmware/stage6/SDK/

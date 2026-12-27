@@ -8,7 +8,7 @@ import threading
 import time
 
 import serial
-from read_sensor import decode, request
+from read_sensor import decode, request, packet
 from slave import ROOT, open_bus, reply, serve
 
 A = json.loads((ROOT / "tools/zhongsheng.json").read_bytes())
@@ -158,12 +158,36 @@ class Check:
 def report_line(raw, first):
     require(raw.endswith(b"\n"), "串口超时或超长行")
     # Opening a live UART may start mid-report. Keep it in the raw log.
-    if first and not raw.startswith((b"S3 ", b"BOOT", b"CONFIG")):
+    if first and not raw.startswith((b"S3 ", b"S4 ", b"D6 ", b"BOOT", b"CONFIG")):
         return None
     return raw.decode("ascii").strip()
 
 
-def run(case, board, bus, output):
+class Stage6:
+    def __init__(self):
+        self.session = None
+        self.diag = []
+
+    def unwrap(self, line):
+        body, _, check = line.rpartition("*")
+        require(body and packet(body.encode("ascii"))[-2:][::-1].hex().upper() == check,
+                "上报 CRC 错误或板端重启")
+        if body.startswith("D6 "):
+            stats = dict((k, int(v)) for k, v in (f.split("=") for f in body.split()[1:]))
+            require(all(stats[k] > 0 for k in ("stack_acq", "stack_tx", "stack_wd"))
+                    and 1 <= stats["peak"] <= 8 and not stats["drop"] and not stats["txerr"],
+                    "任务栈或上报队列异常")
+            self.diag.append(stats)
+            return None
+        kind, session, fields = body.split(" ", 2)
+        require(kind == "S4" and len(session) == 16 and self.session in (None, session),
+                "非 S4 或会话改变")
+        self.session = session
+        return "S3 " + fields
+
+
+def run(case, board, bus, output, stage6=False):
+    stream = Stage6() if stage6 else None
     test = Check(case)
     stop = threading.Event()
     errors = SimpleQueue()
@@ -200,6 +224,12 @@ def run(case, board, bus, output):
                 first = False
                 if line is None or (test.seq is None and line == "BOOT stage3"):
                     continue
+                if stream:
+                    if line == "BOOT stage4" and test.seq is None:
+                        continue
+                    line = stream.unwrap(line)
+                    if line is None:
+                        continue
                 before = test.stage
                 test.feed(line)
                 if before != test.stage:
@@ -215,6 +245,10 @@ def run(case, board, bus, output):
             raise errors.get()
     summary = {"case": case, "board": board, "bus": bus, "stations": test.summary(), "max_b_gap_ms": test.max_gap,
                "result": "REVIEW" if case == "T02" and test.errors else "PASS"}
+    if stream:
+        summary.update(session=stream.session, diagnostics=len(stream.diag))
+        if case == "T02":
+            require(len(stream.diag) >= 190, "阶段 6 诊断帧不足")
     (folder/"summary.json").write_text(json.dumps(summary, indent=2), encoding="utf8")
     output(summary)
     return summary["result"] == "PASS"
@@ -225,11 +259,12 @@ if __name__ == "__main__":
     ap.add_argument("case", choices=["T02", "T03", "T04"])
     ap.add_argument("--board", required=True, help="板载 USB_UART")
     ap.add_argument("--bus", required=True, help="外置 USB 转 RS485，模拟从站 B")
+    ap.add_argument("--stage6", action="store_true")
     a = ap.parse_args()
     if a.bus.upper() == a.board.upper():
         ap.error("必须指定两个不同的端口")
     try:
-        passed = run(a.case, a.board, a.bus, lambda s: print(s, flush=True))
+        passed = run(a.case, a.board, a.bus, lambda s: print(s, flush=True), a.stage6)
     except (OSError, ValueError, KeyError) as error:
         ap.exit(1, f"未通过 {error}\n")
     raise SystemExit(0 if passed else 1)

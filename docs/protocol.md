@@ -26,3 +26,9 @@ S4 D57AA0CB372C55BB seq=630 ms=164026 id=1 try=1 done=1 result=OK ex=00 state=1 
 ## 存储
 
 仅 done=1 写 samples。主键 (session_id, seq)，received_at_utc 是电脑接收时间（UTC ISO 8601），另外保存 device_id、temp_x10、rh_x10、status、age_ms、result、raw。分别对时间及设备加时间建立索引。离线值是历史快照，分析环境数据时应筛选 status=1。CSV 不含 raw，数值保留十倍整数。
+
+## 阶段 6 诊断
+
+S4 行和 BOOT stage4 仍标记协议版本。阶段 6 另每约 5 秒上报 D6 行，校验规则与 S4 相同。新版上位机在报文页显示，不写入 samples。旧版会把 D6 计作坏行。识别阶段 6 需确认 D6 校验通过。
+
+固定字段顺序为 D6、ms、stack_acq、stack_tx、stack_wd、peak、drop、txerr。每个字段用空格分隔，名称后接等号和无符号十进制数。ms 是板端毫秒时间。三项 stack 是采集、上报、看门狗任务自启动以来最小剩余栈，单位为 32 位字。peak 是上报队列历史最高占用条数，容量 8。drop 为队列满累计丢弃的新行数。txerr 为上报串口发送失败累计次数。

@@ -17,6 +17,10 @@ partial class Checks
         void Feed(string s) => receiver.Feed(Encoding.ASCII.GetBytes(s+"\r\n"));
         string Sign(string s) => s[..^5]+"*"+Protocol.Crc(Encoding.ASCII.GetBytes(s[..^5])).ToString("X4");
         m.Accept(new("open",Connected:true));
+        var diag=Sign("D6 ms=5000 stack_acq=300 stack_tx=256 stack_wd=200 peak=1 drop=0 txerr=0*0000");
+        Feed(diag);
+        Require(m.Saved==0 && m.Invalid==0 && !Protocol.Diagnostic(diag.Replace("5000","5001")),
+                "RTOS diagnostic CRC and isolation");
         Feed(lines[0]);
         Require(m.Saved==0 && m.Errors["TIMEOUT"]==1,"retry excluded");
         Feed(lines[1]);
