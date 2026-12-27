@@ -16,7 +16,8 @@ public sealed class Receiver(Storage store, Action<Update> post)
 
     void Receive(string line)
     {
-        if (line is "BOOT stage4" or "BOOT stage4 IWDG" or "SESSION ERROR" or "CONFIG ERROR")
+        if (line is "BOOT stage4" or "BOOT stage4 IWDG" or "SESSION ERROR" or "CONFIG ERROR" or
+            "NET7 169.254.75.30:502" or "NET7 INIT ERROR")
         {
             post(new(line, Raw: line));
             return;

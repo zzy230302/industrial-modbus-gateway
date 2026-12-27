@@ -1,6 +1,6 @@
 # 工业设备数据采集终端（STM32F407 + RS485 Modbus RTU + C# 上位机）
 
-> 状态：**阶段 6（v0.2，FreeRTOS 双站采集，T02～T07 已通过）**。本 README 是草稿，会随阶段推进更新。
+> 状态：**阶段 7（以太网只读快照，T09 已通过）**。本 README 是草稿，会随阶段推进更新。
 > 文中所有测试数字都来自真实运行记录；仿真结果和实测结果分开标注。电脑直连变送器连续读取 30/30 次成功，见[实测记录](docs/stage1.md#5-测试记录)。
 
 ## 这是什么
@@ -45,6 +45,10 @@
 
 ## 快速开始
 
+阶段 7 的[构建与实机记录](docs/stage7.md)、[寄存器表](docs/protocol.md)和[实现讲解](docs/walkthrough/阶段7.md)适用于探索者 V3。正式固件使用 ARM GCC 和 DAP 烧录，直连地址为 169.254.75.30，端口为 502。读取偏移 0 起的 8 个寄存器即可取得两站快照。
+
+已烧录时先运行 `python -m serial.tools.list_ports -v` 核对端口。本轮演示用 `python tools/slave.py --port COM6` 启动模拟站 B，上位机连接 COM5。运行自动验收前先关闭这两个程序，验收脚本会自行启动模拟站。
+
 阶段 6 详见[FreeRTOS 构建和实机验收步骤](docs/stage6.md)及[任务与中断讲解](docs/walkthrough/阶段6.md)。
 
 阶段 4 见[上位机启动与验收](docs/stage4.md)、[上报协议](docs/protocol.md)和[代码讲解](docs/walkthrough/阶段4.md)。
@@ -79,5 +83,5 @@
 | 4 | C# 上位机 | [已完成](docs/stage4.md) |
 | 5 | v0.1 发布 | 发布材料暂缓 |
 | 6 | FreeRTOS + USART2 接收中断 | [已完成](docs/stage6.md) |
-| 7 | 以太网 + Modbus TCP | 未开始 |
+| 7 | 以太网 + Modbus TCP | [T09 已通过](docs/stage7.md) |
 | 8 | 长稳测试与 v1.0 | 未开始 |

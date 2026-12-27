@@ -36,6 +36,10 @@ static void run(device *d, unsigned seq)
     uint32_t now = board_ms();
     poll_complete(d, now, status[link], rx, n);
     const snapshot *s = &d->data;
+#ifdef GATEWAY_STAGE7
+    extern void net_snapshot(unsigned, const snapshot *);
+    if (!d->retry_pending) net_snapshot(d->config->query.station, s);
+#endif
     char *p = line;
 #ifdef GATEWAY_STAGE4
     p += sprintf(p, "S4 %08X%08X ", boot_hi, boot_lo);

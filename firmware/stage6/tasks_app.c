@@ -95,6 +95,10 @@ int main(void)
     tx = xTaskCreateStatic(reporter, "report", 640, NULL, 1, tx_stack, &tcbs[1]);
     wd = xTaskCreateStatic(supervisor, "watchdog", 256, NULL, 4, wd_stack, &tcbs[2]);
     configASSERT(reports && acq && tx && wd);
+#ifdef GATEWAY_STAGE7
+    extern void net_start(void);
+    net_start();
+#endif
     vTaskStartScheduler();
     gateway_fault();
     return 1;

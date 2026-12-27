@@ -1,0 +1,11 @@
+{
+  "board": "169.254.75.30",
+  "ifindex": 19,
+  "uart": [
+    "NETCHECK ip=169.254.75.30 phy=0000:0128 bsr=796D sr=7F80"
+  ],
+  "local": "169.254.75.133",
+  "ping": "\r\nPinging 169.254.75.30 from 169.254.75.133 with 32 bytes of data:\r\nReply from 169.254.75.30: bytes=32 time<1ms TTL=255\r\nReply from 169.254.75.30: bytes=32 time<1ms TTL=255\r\nReply from 169.254.75.30: bytes=32 time<1ms TTL=255\r\nReply from 169.254.75.30: bytes=32 time<1ms TTL=255\r\n\r\nPing statistics for 169.254.75.30:\r\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\r\nApproximate round trip times in milli-seconds:\r\n    Minimum = 0ms, Maximum = 0ms, Average = 0ms\r\n",
+  "received": 4,
+  "result": "PASS"
+}

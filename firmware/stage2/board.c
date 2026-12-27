@@ -122,10 +122,17 @@ void board_init(void)
     pin.Alternate = GPIO_AF7_USART1;
     pin.Pin = GPIO_PIN_9 | GPIO_PIN_10;
     HAL_GPIO_Init(GPIOA, &pin);
+#ifdef GATEWAY_STAGE7
+    extern void net_boot(void);
+    uart_init(&console, USART1, 115200);
+    net_boot();
+#endif
     pin.Alternate = GPIO_AF7_USART2;
     pin.Pin = GPIO_PIN_2 | GPIO_PIN_3;
     HAL_GPIO_Init(GPIOA, &pin);
+#ifndef GATEWAY_STAGE7
     uart_init(&console, USART1, 115200);
+#endif
     uart_init(&bus, USART2, SENSOR_BAUD);
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
     DWT->CYCCNT = 0;
