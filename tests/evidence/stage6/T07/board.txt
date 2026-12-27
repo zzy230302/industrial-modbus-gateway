@@ -1,0 +1,13 @@
+2026-12-27T02:02:22.430546+00:00 D6 ms=211551 stack_acq=695 stack_tx=574 stack_wd=229 peak=1 drop=0 txerr=0*F1C0
+2026-12-27T02:02:22.916716+00:00 S4 1E85ACD792F51A08 seq=603 ms=212028 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=185 rh=335 age=0 cost=27 max=417 errors=0 tx=01040000000271CB rx=01040400B9014F6A05*7AEE
+2026-12-27T02:02:23.430637+00:00 S4 1E85ACD792F51A08 seq=604 ms=212543 id=2 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=0 cost=42 max=417 errors=0 tx=02040000000271F8 rx=02040400EB0226380A*FFED
+2026-12-27T02:02:54.426771+00:00 S4 1E85ACD792F51A08 seq=666 ms=243540 id=2 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=0 cost=39 max=417 errors=0 tx=02040000000271F8 rx=02040400EB0226380A*C612
+2026-12-27T02:02:54.914458+00:00 S4 1E85ACD792F51A08 seq=667 ms=244027 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=184 rh=328 age=0 cost=26 max=417 errors=0 tx=01040000000271CB rx=01040400B801487A07*9A6E
+2026-12-27T02:02:55.428613+00:00 S4 1E85ACD792F51A08 seq=668 ms=244543 id=2 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=0 cost=42 max=417 errors=0 tx=02040000000271F8 rx=02040400EB0226380A*EC25
+2026-12-27T02:02:55.914327+00:00 S4 1E85ACD792F51A08 seq=669 ms=245027 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=184 rh=329 age=0 cost=26 max=417 errors=0 tx=01040000000271CB rx=01040400B80149BBC7*C515
+2026-12-27T02:02:56.427788+00:00 S4 1E85ACD792F51A08 seq=670 ms=245542 id=2 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=0 cost=41 max=417 errors=0 tx=02040000000271F8 rx=02040400EB0226380A*D205
+2026-12-27T02:02:56.915104+00:00 S4 1E85ACD792F51A08 seq=671 ms=246028 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=184 rh=328 age=0 cost=27 max=417 errors=0 tx=01040000000271CB rx=01040400B801487A07*A9CF
+2026-12-27T02:02:57.418882+00:00 S4 1E85ACD792F51A08 seq=672 ms=246534 id=2 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=0 cost=33 max=417 errors=0 tx=02040000000271F8 rx=02040400EB0226380A*5CFA
+2026-12-27T02:02:57.913733+00:00 S4 1E85ACD792F51A08 seq=673 ms=247027 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=184 rh=329 age=0 cost=26 max=417 errors=0 tx=01040000000271CB rx=01040400B80149BBC7*D64E
+2026-12-27T02:02:58.421670+00:00 S4 1E85ACD792F51A08 seq=674 ms=247540 id=2 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=0 cost=39 max=417 errors=0 tx=02040000000271F8 rx=02040400EB0226380A*444C
+2026-12-27T02:02:58.428536+00:00 D6 ms=247557 stack_acq=695 stack_tx=574 stack_wd=229 peak=1 drop=0 txerr=0*45E2

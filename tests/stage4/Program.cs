@@ -44,7 +44,11 @@ partial class Checks
                     if (!queue.TryTake(out var u,500)) continue;
                     Record(u.Raw ?? u.Message);
                     if (retry && u.Connected==false && blocker.IsOpen) blocker.Close();
-                    if (u.Message.StartsWith("BOOT ")) boot=true;
+                    // RESET can interrupt a line before CRLF. Keep the broken
+                    // fragment invalid, but retain the trailing boot marker.
+                    if (u.Message.StartsWith("BOOT ") ||
+                        (u.Invalid && u.Raw?.EndsWith("BOOT stage4",StringComparison.Ordinal)==true))
+                        boot=true;
                     if (u.Frame is not Report r || !u.Saved || r.Result!="OK") continue;
                     if (r.Session!=current) { current=r.Session; mask=0; }
                     mask|=1<<r.Id;

@@ -1,0 +1,15 @@
+2026-12-27T02:06:07.2656723Z COM3 · 通信正常 A=正常 B=离线 saved=5
+2026-12-27T02:06:08.0217053Z COM3 · 通信正常 A=正常 B=正常 saved=7
+2026-12-27T02:06:08.2492569Z 串口未连接 A=未连接 B=未连接 saved=7
+10:06:04.740  COM3 已打开
+10:06:04.981  TIMEOUT  S4 9CB85ED2ED8D860B seq=81 ms=32709 id=2 try=1 done=0 result=TIMEOUT ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=1176 cost=208 max=417 errors=31 tx=02040000000271F8 rx=*73A5
+10:06:05.240  TIMEOUT  S4 9CB85ED2ED8D860B seq=82 ms=32918 id=2 try=2 done=1 result=TIMEOUT ex=00 state=2 fail=1 valid=1 temp=235 rh=550 age=1385 cost=417 max=417 errors=32 tx=02040000000271F8 rx=*99B4
+10:06:05.489  OK  S4 9CB85ED2ED8D860B seq=83 ms=33027 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=180 rh=330 age=0 cost=26 max=29 errors=0 tx=01040000000271CB rx=01040400B4014A3BC5*A1F5
+10:06:05.980  TIMEOUT  S4 9CB85ED2ED8D860B seq=84 ms=33709 id=2 try=1 done=0 result=TIMEOUT ex=00 state=2 fail=1 valid=1 temp=235 rh=550 age=2176 cost=208 max=417 errors=33 tx=02040000000271F8 rx=*D13C
+10:06:06.240  TIMEOUT  S4 9CB85ED2ED8D860B seq=85 ms=33918 id=2 try=2 done=1 result=TIMEOUT ex=00 state=2 fail=2 valid=1 temp=235 rh=550 age=2385 cost=417 max=417 errors=34 tx=02040000000271F8 rx=*8697
+10:06:06.483  OK  S4 9CB85ED2ED8D860B seq=86 ms=34027 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=181 rh=330 age=0 cost=26 max=29 errors=0 tx=01040000000271CB rx=01040400B5014A6A05*BA0C
+10:06:06.995  TIMEOUT  S4 9CB85ED2ED8D860B seq=87 ms=34709 id=2 try=1 done=0 result=TIMEOUT ex=00 state=2 fail=2 valid=1 temp=235 rh=550 age=3176 cost=208 max=417 errors=35 tx=02040000000271F8 rx=*84A3
+10:06:07.240  TIMEOUT  S4 9CB85ED2ED8D860B seq=88 ms=34918 id=2 try=2 done=1 result=TIMEOUT ex=00 state=3 fail=3 valid=1 temp=235 rh=550 age=3385 cost=417 max=417 errors=36 tx=02040000000271F8 rx=*142E
+10:06:07.482  OK  S4 9CB85ED2ED8D860B seq=89 ms=35027 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=181 rh=330 age=0 cost=26 max=29 errors=0 tx=01040000000271CB rx=01040400B5014A6A05*E121
+10:06:07.995  OK  S4 9CB85ED2ED8D860B seq=90 ms=35532 id=2 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=0 cost=31 max=417 errors=0 tx=02040000000271F8 rx=02040400EB0226380A*6D2E
+10:06:08.123  串口已关闭

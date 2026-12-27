@@ -1,6 +1,6 @@
 # 工业设备数据采集终端（STM32F407 + RS485 Modbus RTU + C# 上位机）
 
-> 状态：**阶段 4（WinForms 上位机，T05 软件测试和 T06 实机测试已通过）**。本 README 是草稿，会随阶段推进更新。
+> 状态：**阶段 6（v0.2，FreeRTOS 双站采集，T02～T07 已通过）**。本 README 是草稿，会随阶段推进更新。
 > 文中所有测试数字都来自真实运行记录；仿真结果和实测结果分开标注。电脑直连变送器连续读取 30/30 次成功，见[实测记录](docs/stage1.md#5-测试记录)。
 
 ## 这是什么
@@ -45,7 +45,7 @@
 
 ## 快速开始
 
-阶段 6 开发中，详见[FreeRTOS 构建和实机验收步骤](docs/stage6.md)及[任务与中断讲解](docs/walkthrough/阶段6.md)。
+阶段 6 详见[FreeRTOS 构建和实机验收步骤](docs/stage6.md)及[任务与中断讲解](docs/walkthrough/阶段6.md)。
 
 阶段 4 见[上位机启动与验收](docs/stage4.md)、[上报协议](docs/protocol.md)和[代码讲解](docs/walkthrough/阶段4.md)。
 
@@ -77,7 +77,7 @@
 | 2 | STM32 读传感器 | [已完成，T01 通过](docs/stage2.md#t01-判定与记录) |
 | 3 | 轮询状态机 + 故障处理 | [已完成](docs/stage3.md) |
 | 4 | C# 上位机 | [已完成](docs/stage4.md) |
-| 5 | v0.1 发布 | 未开始 |
-| 6 | FreeRTOS + 中断/DMA | 未开始 |
+| 5 | v0.1 发布 | 发布材料暂缓 |
+| 6 | FreeRTOS + USART2 接收中断 | [已完成](docs/stage6.md) |
 | 7 | 以太网 + Modbus TCP | 未开始 |
 | 8 | 长稳测试与 v1.0 | 未开始 |

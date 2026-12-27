@@ -1,0 +1,33 @@
+{
+  "A": {
+    "count": 30,
+    "max_gap_ms": 1000.0
+  },
+  "B": {
+    "count": 30,
+    "max_gap_ms": 1000.0
+  },
+  "start": 305865.687,
+  "end": 305895.687,
+  "session": "1E85ACD792F51A08",
+  "diagnostics": [
+    {
+      "ms": 211551,
+      "stack_acq": 695,
+      "stack_tx": 574,
+      "stack_wd": 229,
+      "peak": 1,
+      "drop": 0,
+      "txerr": 0
+    },
+    {
+      "ms": 247557,
+      "stack_acq": 695,
+      "stack_tx": 574,
+      "stack_wd": 229,
+      "peak": 1,
+      "drop": 0,
+      "txerr": 0
+    }
+  ]
+}

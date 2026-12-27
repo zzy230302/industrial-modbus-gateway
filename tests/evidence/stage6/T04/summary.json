@@ -1,0 +1,33 @@
+{
+  "case": "T04",
+  "board": "COM3",
+  "bus": "COM6",
+  "stations": {
+    "1": {
+      "attempts": 6,
+      "retries": 0,
+      "success": 6,
+      "failed_rounds": 0,
+      "rounds": 6,
+      "max_ms": 27,
+      "mean_ms": 26.333333333333332
+    },
+    "2": {
+      "attempts": 11,
+      "retries": 5,
+      "success": 2,
+      "failed_rounds": 4,
+      "CRC": 3,
+      "TRUNCATED": 2,
+      "EXCEPTION": 2,
+      "TIMEOUT": 2,
+      "rounds": 6,
+      "max_ms": 417,
+      "mean_ms": 115.66666666666667
+    }
+  },
+  "max_b_gap_ms": 4958,
+  "result": "PASS",
+  "session": "1E85ACD792F51A08",
+  "diagnostics": 2
+}

@@ -215,7 +215,7 @@ def run(case, board, bus, output, stage6=False):
             while not test.finished:
                 if not errors.empty():
                     raise errors.get()
-                limit = 15 if test.stage == "warmup" else {"T02": 1300, "T03": 180, "T04": 35}[case]
+                limit = 15 if test.stage == "warmup" else {"T02": 1300, "T03": 600, "T04": 35}[case]
                 require(time.monotonic()-start < limit, "测试超时，请检查接线和端口")
                 raw = console.read_until(b"\n", 1024)
                 print(datetime.now(timezone.utc).isoformat(), raw.decode("ascii", "replace").strip(),

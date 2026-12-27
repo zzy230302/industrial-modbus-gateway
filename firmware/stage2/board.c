@@ -99,6 +99,13 @@ void board_log(const char *text)
 void board_init(void)
 {
     require(HAL_Init());
+#ifdef GATEWAY_STAGE6
+    /* ATK HAL_Init uses group 2. The CM4F port requires all four
+       implemented priority bits to select preemption priority. */
+    HAL_NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
+    if (HAL_NVIC_GetPriorityGrouping() != NVIC_PRIORITYGROUP_4)
+        require(HAL_ERROR);
+#endif
     clock_init();
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_GPIOG_CLK_ENABLE();
