@@ -1,0 +1,4 @@
+S4 D57AA0CB372C55BB seq=153 ms=38209 id=1 try=1 done=0 result=TIMEOUT ex=00 state=3 fail=38 valid=0 temp=0 rh=0 age=4294967295 cost=208 max=432 errors=77 tx=01040000000271CB rx=*44E5
+S4 D57AA0CB372C55BB seq=154 ms=38433 id=1 try=2 done=1 result=TIMEOUT ex=00 state=3 fail=39 valid=0 temp=0 rh=0 age=4294967295 cost=432 max=432 errors=78 tx=01040000000271CB rx=*6A4E
+S4 D57AA0CB372C55BB seq=630 ms=164026 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=179 rh=425 age=0 cost=25 max=433 errors=0 tx=01040000000271CB rx=01040400B301A9CB8D*9544
+S4 D57AA0CB372C55BB seq=631 ms=164534 id=2 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=0 cost=33 max=433 errors=0 tx=02040000000271F8 rx=02040400EB0226380A*2D7F

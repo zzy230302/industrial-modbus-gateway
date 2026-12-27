@@ -11,6 +11,9 @@ static const device_config stations[] = {
 static device devices[COUNT];
 static uint8_t rx[256];
 static char line[960];
+#ifdef GATEWAY_STAGE4
+static unsigned boot_hi, boot_lo;
+#endif
 
 static char *hex(char *out, const uint8_t *bytes, size_t len)
 {
@@ -33,8 +36,14 @@ static void run(device *d, unsigned seq)
     uint32_t now = board_ms();
     poll_complete(d, now, status[link], rx, n);
     const snapshot *s = &d->data;
-    char *p = line + snprintf(line, sizeof line,
-        "S3 seq=%u ms=%u id=%u try=%u done=%u result=%s ex=%02X state=%u "
+    char *p = line;
+#ifdef GATEWAY_STAGE4
+    p += sprintf(p, "S4 %08X%08X ", boot_hi, boot_lo);
+#else
+    p += sprintf(p, "S3 ");
+#endif
+    p += snprintf(p, sizeof line - (size_t)(p - line),
+        "seq=%u ms=%u id=%u try=%u done=%u result=%s ex=%02X state=%u "
         "fail=%u valid=%u temp=%d rh=%u age=%u cost=%u max=%u errors=%u tx=",
         seq, (unsigned)now, (unsigned)d->config->query.station, (unsigned)d->attempt,
         (unsigned)!d->retry_pending, poll_name(d->result), (unsigned)d->exception,
@@ -46,6 +55,10 @@ static void run(device *d, unsigned seq)
     p = hex(p, d->tx, 8);
     p += sprintf(p, " rx=");
     p = hex(p, rx, n);
+#ifdef GATEWAY_STAGE4
+    unsigned crc = rtu_crc16((const uint8_t *)line, (size_t)(p - line));
+    p += sprintf(p, "*%04X", crc);
+#endif
     *p++ = '\r';
     *p++ = '\n';
     *p = 0;
@@ -63,7 +76,16 @@ int main(void)
     }
     for (;;) {
         device *d = poll_next(devices, COUNT, &cursor, board_ms());
-        if (d) run(d, ++seq);
+        if (d) {
+#ifdef GATEWAY_STAGE4
+            if (seq == 0 || seq == UINT32_MAX) {
+                boot_hi = (unsigned)board_session_word();
+                boot_lo = (unsigned)board_session_word();
+                seq = 0;
+            }
+#endif
+            run(d, ++seq);
+        }
         board_feed();
     }
 }

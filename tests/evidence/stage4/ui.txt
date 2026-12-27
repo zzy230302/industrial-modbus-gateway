@@ -1,0 +1,9 @@
+2026-12-27T01:31:27.3938149Z COM3 · 通信正常 A=正常 B=离线 saved=2
+2026-12-27T01:31:27.8995316Z COM3 · 通信正常 A=正常 B=正常 saved=3
+2026-12-27T01:31:28.1435718Z 串口未连接 A=未连接 B=未连接 saved=3
+09:31:26.360  COM3 已打开
+09:31:26.874  TIMEOUT  S4 183B56E1925A2C58 seq=175 ms=59709 id=2 try=1 done=0 result=TIMEOUT ex=00 state=3 fail=38 valid=1 temp=235 rh=550 age=39175 cost=208 max=432 errors=111 tx=02040000000271F8 rx=*AD41
+09:31:27.125  TIMEOUT  S4 183B56E1925A2C58 seq=176 ms=59933 id=2 try=2 done=1 result=TIMEOUT ex=00 state=3 fail=39 valid=1 temp=235 rh=550 age=39399 cost=432 max=432 errors=112 tx=02040000000271F8 rx=*D877
+09:31:27.362  OK  S4 183B56E1925A2C58 seq=177 ms=60026 id=1 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=172 rh=394 age=0 cost=25 max=27 errors=0 tx=01040000000271CB rx=01040400AC018ABB92*E0C7
+09:31:27.873  OK  S4 183B56E1925A2C58 seq=178 ms=60535 id=2 try=1 done=1 result=OK ex=00 state=1 fail=0 valid=1 temp=235 rh=550 age=0 cost=34 max=432 errors=0 tx=02040000000271F8 rx=02040400EB0226380A*D29E
+09:31:28.000  串口已关闭

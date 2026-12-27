@@ -11,8 +11,9 @@ HAL = "STM32F4xx_HAL_Driver"
 MODULES = "cortex gpio rcc rcc_ex uart dma dma_ex iwdg".split()
 
 
-def prepare(archive, stage3=False):
-    root = ROOT.parent / "stage3" if stage3 else ROOT
+def prepare(archive, stage3=False, stage4=False):
+    name = "stage4" if stage4 else "stage3" if stage3 else "gateway"
+    root = ROOT.parent / name if stage3 or stage4 else ROOT
     MDK = root / "MDK"
     MDK.mkdir(exist_ok=True)
     with ZipFile(archive) as z:
@@ -58,12 +59,17 @@ def prepare(archive, stage3=False):
              "..\\SDK\\" + HAL + "\\Inc"]),
     }
     sources = ["../main.c", "../board.c", "../../modbus/rtu.c"]
-    if stage3:
+    if stage3 or stage4:
         settings["TargetName"] = "GatewayStage3"
         settings["OutputName"] = "stage3"
         settings["Cads/VariousControls/Define"] = "USE_HAL_DRIVER,STM32F407xx,GATEWAY_STAGE3"
         settings["Cads/VariousControls/IncludePath"] += r";..\..\stage2;..\..\acq"
         sources = ["../main.c", "../../stage2/board.c", "../../acq/poll.c", "../../modbus/rtu.c"]
+    if stage4:
+        settings["TargetName"] = "GatewayStage4"
+        settings["OutputName"] = name
+        settings["Cads/VariousControls/Define"] = "USE_HAL_DRIVER,STM32F407xx,GATEWAY_STAGE4"
+        sources[0] = "../../stage3/main.c"
     for key, value in settings.items():
         target.find(".//" + key).text = value
     cpu = target.find(".//Cpu")
@@ -95,7 +101,6 @@ def prepare(archive, stage3=False):
     opts.find("Target/TargetName").text = settings["TargetName"]
     for group in opts.findall("Group"):
         opts.remove(group)
-    name = "stage3" if stage3 else "gateway"
     for root, ext in [(proj, "uvprojx"), (opts, "uvoptx")]:
         ET.indent(root)
         ET.ElementTree(root).write(MDK / (name + "." + ext), encoding="utf-8",
@@ -106,6 +111,8 @@ def prepare(archive, stage3=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="正点原子标准例程 HAL 库版本 ZIP")
-    parser.add_argument("--stage3", action="store_true")
+    stage = parser.add_mutually_exclusive_group()
+    stage.add_argument("--stage3", action="store_true")
+    stage.add_argument("--stage4", action="store_true")
     args = parser.parse_args()
-    prepare(args.archive, args.stage3)
+    prepare(args.archive, args.stage3, args.stage4)

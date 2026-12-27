@@ -1,7 +1,24 @@
 #include "board.h"
 #include "stm32f4xx_hal.h"
 #include <string.h>
-#ifdef GATEWAY_STAGE3
+#if defined(GATEWAY_STAGE4)
+#define BOOT_NAME "BOOT stage4"
+/* PLLQ supplies 48 MHz. A new pair of words identifies each boot, even
+   when USB_UART was disconnected during reset. Never reuse a placeholder. */
+uint32_t board_session_word(void)
+{
+    __HAL_RCC_RNG_CLK_ENABLE();
+    RNG->CR |= RNG_CR_RNGEN;
+    uint32_t start = board_ms();
+    while (board_ms() - start < 100) {
+        uint32_t status = RNG->SR;
+        if (status & (RNG_SR_CECS | RNG_SR_SECS)) break;
+        if (status & RNG_SR_DRDY) return RNG->DR;
+    }
+    board_log("SESSION ERROR\r\n");
+    for (;;) board_feed();
+}
+#elif defined(GATEWAY_STAGE3)
 #define BOOT_NAME "BOOT stage3"
 #else
 #define BOOT_NAME "BOOT stage2"

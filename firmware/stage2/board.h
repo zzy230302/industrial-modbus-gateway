@@ -2,6 +2,9 @@
 #define GATEWAY_BOARD_H
 #include <stdint.h>
 #include <stddef.h>
+#ifdef GATEWAY_STAGE4
+uint32_t board_session_word(void);
+#endif
 #define SENSOR_BAUD 9600u
 #define RESPONSE_MS 200u
 #define PERIOD_MS 1000u

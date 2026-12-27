@@ -1,0 +1,13 @@
+PASS retry excluded
+PASS offline, port open
+PASS UI offline
+PASS bad CRC, fields, overflow, odd hex, inner CRC, oversized
+PASS split + sticky + duplicates
+PASS trend gaps
+PASS UI both
+PASS history grid
+PASS reopen + new session
+PASS history + time + id
+PASS CSV
+PASS bounded log + disconnect
+PASS UI closed

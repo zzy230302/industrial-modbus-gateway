@@ -80,3 +80,7 @@ secrets/
 /firmware/stage2/SDK/
 /firmware/stage3/MDK/
 /firmware/stage3/SDK/
+/firmware/stage4/MDK/
+/firmware/stage4/SDK/
+*.db-wal
+*.db-shm
