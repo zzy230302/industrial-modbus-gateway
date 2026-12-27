@@ -5,13 +5,15 @@ from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
-MDK = ROOT / "MDK"
+
 DEVICE = "CMSIS/Device/ST/STM32F4xx"
 HAL = "STM32F4xx_HAL_Driver"
 MODULES = "cortex gpio rcc rcc_ex uart dma dma_ex iwdg".split()
 
 
-def prepare(archive):
+def prepare(archive, stage3=False):
+    root = ROOT.parent / "stage3" if stage3 else ROOT
+    MDK = root / "MDK"
     MDK.mkdir(exist_ok=True)
     with ZipFile(archive) as z:
         suffix = "/Projects/MDK-ARM/atk_f407.uvprojx"
@@ -29,7 +31,7 @@ def prepare(archive):
                 continue
             if ".." in PurePosixPath(rel).parts or "\\" in rel or ":" in rel:
                 raise ValueError(rel)
-            dest = ROOT / "SDK" / rel
+            dest = root / "SDK" / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             data = z.read(n)
             if rel == "stm32f4xx_hal_conf.h":
@@ -55,6 +57,13 @@ def prepare(archive):
              "..\\SDK\\" + DEVICE.replace("/", "\\") + "\\Include",
              "..\\SDK\\" + HAL + "\\Inc"]),
     }
+    sources = ["../main.c", "../board.c", "../../modbus/rtu.c"]
+    if stage3:
+        settings["TargetName"] = "GatewayStage3"
+        settings["OutputName"] = "stage3"
+        settings["Cads/VariousControls/Define"] = "USE_HAL_DRIVER,STM32F407xx,GATEWAY_STAGE3"
+        settings["Cads/VariousControls/IncludePath"] += r";..\..\stage2;..\..\acq"
+        sources = ["../main.c", "../../stage2/board.c", "../../acq/poll.c", "../../modbus/rtu.c"]
     for key, value in settings.items():
         target.find(".//" + key).text = value
     cpu = target.find(".//Cpu")
@@ -69,7 +78,7 @@ def prepare(archive):
     base = "../SDK/" + DEVICE + "/Source/Templates/"
     driver = "../SDK/" + HAL + "/Src/stm32f4xx_hal"
     for title, paths in {
-        "Gateway": ["../main.c", "../board.c", "../../modbus/rtu.c"],
+        "Gateway": sources,
         "CMSIS": [base+"arm/startup_stm32f407xx.s", base+"system_stm32f4xx.c"],
         "HAL": [driver+".c"] + [driver+"_"+m+".c" for m in MODULES],
     }.items():
@@ -83,17 +92,20 @@ def prepare(archive):
             ET.SubElement(f, "FileName").text = Path(path).name
             ET.SubElement(f, "FileType").text = "2" if path.endswith(".s") else "1"
             ET.SubElement(f, "FilePath").text = path.replace("/", "\\")
-    opts.find("Target/TargetName").text = "Gateway"
+    opts.find("Target/TargetName").text = settings["TargetName"]
     for group in opts.findall("Group"):
         opts.remove(group)
+    name = "stage3" if stage3 else "gateway"
     for root, ext in [(proj, "uvprojx"), (opts, "uvoptx")]:
         ET.indent(root)
-        ET.ElementTree(root).write(MDK / ("gateway." + ext), encoding="utf-8",
+        ET.ElementTree(root).write(MDK / (name + "." + ext), encoding="utf-8",
                                    xml_declaration=True, short_empty_elements=False)
-    print(MDK / "gateway.uvprojx")
+    print(MDK / (name + ".uvprojx"))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="正点原子标准例程 HAL 库版本 ZIP")
-    prepare(parser.parse_args().archive)
+    parser.add_argument("--stage3", action="store_true")
+    args = parser.parse_args()
+    prepare(args.archive, args.stage3)

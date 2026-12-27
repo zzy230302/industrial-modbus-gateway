@@ -78,3 +78,5 @@ secrets/
 # 从本机正点原子资料盘生成的 SDK 和 Keil 工作工程
 /firmware/stage2/MDK/
 /firmware/stage2/SDK/
+/firmware/stage3/MDK/
+/firmware/stage3/SDK/

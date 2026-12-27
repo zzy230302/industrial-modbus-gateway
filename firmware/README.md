@@ -2,6 +2,8 @@
 
 STM32F407ZGT6 固件，阶段 1 已实现 [Modbus RTU 协议层](modbus/)，[阶段 2 板级驱动和单设备采集](stage2/)已编译，见[生成工程与实测步骤](../docs/stage2.md)。
 
+阶段 3 的[配置和主循环](stage3/main.c)与[调度器和快照](acq/)共用阶段 2 的板级驱动。见[重建步骤](../docs/stage3.md)。
+
 计划分层（详见 `docs/project-prompt.md` 的「技术约定」）：
 
 | 层 | 职责 | 是否依赖 HAL |

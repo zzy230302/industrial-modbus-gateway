@@ -1,6 +1,11 @@
 #include "board.h"
 #include "stm32f4xx_hal.h"
 #include <string.h>
+#ifdef GATEWAY_STAGE3
+#define BOOT_NAME "BOOT stage3"
+#else
+#define BOOT_NAME "BOOT stage2"
+#endif
 
 #if HSE_VALUE != 8000000U
 #error Check HSE_VALUE for Explorer V3
@@ -96,11 +101,17 @@ void board_init(void)
     watchdog.Init.Reload = 1999;
     require(HAL_IWDG_Init(&watchdog));
     board_log(__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST) ?
-              "BOOT stage2 IWDG\r\n" : "BOOT stage2\r\n");
+              BOOT_NAME " IWDG\r\n" : BOOT_NAME "\r\n");
     __HAL_RCC_CLEAR_RESET_FLAGS();
 }
 
 enum link_status board_exchange(const uint8_t tx[8], uint8_t rx[256], size_t *len)
+{
+    return board_exchange_timed(tx, rx, len, RESPONSE_MS);
+}
+
+enum link_status board_exchange_timed(const uint8_t tx[8], uint8_t rx[256],
+                                      size_t *len, uint32_t timeout_ms)
 {
     *len = 0;
     /* Reading SR then DR clears stale RXNE and error flags while still in RX. */
@@ -118,7 +129,7 @@ enum link_status board_exchange(const uint8_t tx[8], uint8_t rx[256], size_t *le
     const uint32_t gap = SENSOR_BAUD > 19200u ? (SystemCoreClock / 1000000u) * 1750u :
                          ((SystemCoreClock + SENSOR_BAUD - 1u) / SENSOR_BAUD) * 35u;
     uint32_t start = board_ms(), last = DWT->CYCCNT;
-    while (board_ms() - start < RESPONSE_MS) {
+    while (board_ms() - start < timeout_ms) {
         uint32_t sr = USART2->SR;
         if (sr & (USART_SR_ORE | USART_SR_NE | USART_SR_FE | USART_SR_PE)) {
             (void)USART2->DR;

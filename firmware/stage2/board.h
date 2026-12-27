@@ -11,4 +11,6 @@ void board_feed(void);
 uint32_t board_ms(void);
 void board_log(const char *text);
 enum link_status board_exchange(const uint8_t tx[8], uint8_t rx[256], size_t *len);
+enum link_status board_exchange_timed(const uint8_t tx[8], uint8_t rx[256],
+                                      size_t *len, uint32_t timeout_ms);
 #endif
