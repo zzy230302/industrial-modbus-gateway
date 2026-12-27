@@ -35,6 +35,16 @@ class Stage2(unittest.TestCase):
             self.assertEqual(validate(line, i), i+1)
             self.assertIn("rx="+frames[i], line)
 
+    def test_archived_t01(self):
+        lines = Path("tests/evidence/stage2/T01.txt").read_text(encoding="utf8").splitlines()
+        self.assertEqual(lines.pop(), "PASS 100/100")
+        self.assertEqual(len(lines), 100)
+        previous = None
+        for row in lines:
+            _, line = row.split(" ", 1)
+            previous = validate(line, previous)
+        self.assertEqual(previous, 243)
+
     def test_bad_frames(self):
         rx = GOLD["rx"].replace(" ", "")
         lines = reports(["", rx[:-2], rx[:-2]+"00", "018402C2C1"])
