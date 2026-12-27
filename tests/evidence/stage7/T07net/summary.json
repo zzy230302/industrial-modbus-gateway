@@ -1,0 +1,30 @@
+{
+  "session": "3A5596FF9118116A",
+  "stations": {
+    "1": {
+      "attempts": 202,
+      "retries": 0,
+      "success": 202,
+      "failed_rounds": 0,
+      "rounds": 202,
+      "max_ms": 29,
+      "mean_ms": 26.371287128712872
+    },
+    "2": {
+      "attempts": 202,
+      "retries": 0,
+      "success": 202,
+      "failed_rounds": 0,
+      "rounds": 202,
+      "max_ms": 53,
+      "mean_ms": 36.60891089108911
+    }
+  },
+  "during_loss": {
+    "1": 147,
+    "2": 146
+  },
+  "max_a_gap_ms": 1003,
+  "max_b_gap_ms": 1015,
+  "result": "PASS"
+}

@@ -50,7 +50,9 @@ def replay(case):
                        and f["done"] == "1" and f["result"] == "OK"]
             largest = max(b[1]-a[1] for a, b in zip(samples, samples[1:]))
             count = sum(start < t < end for t, _ in samples)
-            require(largest < 2000 and count >= 3, "sampling interrupted")
+            key = "max_a_gap_ms" if sid == "1" else "max_b_gap_ms"
+            require(largest == report[key] and largest < 2000 and count >= 3
+                    and count == report["during_loss"][sid], "sampling interrupted")
             print(sid, "max gap ms", largest, "during TCP loss", count)
     for tid, raw in zip(ids, packets):
         stamp, query, reply = raw.split()
@@ -81,7 +83,4 @@ def replay(case):
 
 if __name__ == "__main__":
     replay("T09")
-    if (ROOT / "tests/evidence/stage7/T07net/summary.json").is_file():
-        replay("T07net")
-    else:
-        print("SKIP T07net: no archived interruption capture")
+    replay("T07net")
