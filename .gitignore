@@ -87,3 +87,6 @@ secrets/
 
 /firmware/stage6/MDK/
 /firmware/stage6/SDK/
+
+/firmware/stage7/netcheck/
+/firmware/stage7/stage7/

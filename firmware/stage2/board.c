@@ -130,6 +130,9 @@ void board_init(void)
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
     DWT->CYCCNT = 0;
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+#ifdef GATEWAY_NETCHECK
+    board_log("NETCHECK ATK V3\r\n");
+#else
     watchdog.Instance = IWDG;
     watchdog.Init.Prescaler = IWDG_PRESCALER_64;
     watchdog.Init.Reload = 1999;
@@ -137,6 +140,7 @@ void board_init(void)
     board_log(__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST) ?
               BOOT_NAME " IWDG\r\n" : BOOT_NAME "\r\n");
     __HAL_RCC_CLEAR_RESET_FLAGS();
+#endif
 }
 
 enum link_status board_exchange(const uint8_t tx[8], uint8_t rx[256], size_t *len)

@@ -11,11 +11,15 @@ HAL = "STM32F4xx_HAL_Driver"
 MODULES = "cortex gpio rcc rcc_ex uart dma dma_ex iwdg".split()
 
 
-def prepare(archive, stage3=False, stage4=False, kernel=None):
+def prepare(archive, stage3=False, stage4=False, kernel=None, network=None):
     if kernel:
         stage4 = True
     name = "stage6" if kernel else "stage4" if stage4 else "stage3" if stage3 else "gateway"
     root = ROOT.parent / name if stage3 or stage4 else ROOT
+    if network:
+        name = "stage7" if kernel else "netcheck"
+        root = ROOT.parent / "stage7" / name
+        root.mkdir(parents=True, exist_ok=True)
     MDK = root / "MDK"
     MDK.mkdir(exist_ok=True)
     with ZipFile(archive) as z:
@@ -90,6 +94,8 @@ def prepare(archive, stage3=False, stage4=False, kernel=None):
         settings["TargetName"] = "GatewayStage6"
         settings["Cads/VariousControls/Define"] += ",GATEWAY_STAGE6"
         settings["Cads/VariousControls/IncludePath"] += r";..\SDK\FreeRTOS\include;..\SDK\FreeRTOS\portable\GCC\ARM_CM4F"
+    if network:
+        sources = network(root, settings, sources, bool(kernel))
     for key, value in settings.items():
         target.find(".//" + key).text = value
     cpu = target.find(".//Cpu")
