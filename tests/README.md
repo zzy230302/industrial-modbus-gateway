@@ -9,3 +9,5 @@
 [协议层和直读工具测试](modbus/)的运行步骤见[阶段 1 操作单](../docs/stage1.md)。
 
 [阶段 3 离线测试](stage3/) 与[硬件验收步骤](../docs/stage3.md)。
+
+[阶段 3 硬件记录](evidence/stage3/) 可用 `python tests/stage3/replay.py` 离线复核，包含 T02、T03 和 T04。

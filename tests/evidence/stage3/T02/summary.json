@@ -1,0 +1,27 @@
+{
+  "case": "T02",
+  "board": "COM3",
+  "bus": "COM6",
+  "stations": {
+    "1": {
+      "attempts": 1000,
+      "retries": 0,
+      "success": 1000,
+      "failed_rounds": 0,
+      "rounds": 1000,
+      "max_ms": 29,
+      "mean_ms": 25.478
+    },
+    "2": {
+      "attempts": 1000,
+      "retries": 0,
+      "success": 1000,
+      "failed_rounds": 0,
+      "rounds": 1000,
+      "max_ms": 55,
+      "mean_ms": 34.408
+    }
+  },
+  "max_b_gap_ms": 1022,
+  "result": "PASS"
+}
