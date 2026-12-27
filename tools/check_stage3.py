@@ -155,6 +155,14 @@ class Check:
                 for sid, costs in self.cost.items()}
 
 
+def report_line(raw, first):
+    require(raw.endswith(b"\n"), "串口超时或超长行")
+    # Opening a live UART may start mid-report. Keep it in the raw log.
+    if first and not raw.startswith((b"S3 ", b"BOOT", b"CONFIG")):
+        return None
+    return raw.decode("ascii").strip()
+
+
 def run(case, board, bus, output):
     test = Check(case)
     stop = threading.Event()
@@ -177,6 +185,7 @@ def run(case, board, bus, output):
 
         thread = threading.Thread(target=worker)
         thread.start()
+        first = True
         start = time.monotonic()
         try:
             while not test.finished:
@@ -187,9 +196,9 @@ def run(case, board, bus, output):
                 raw = console.read_until(b"\n", 1024)
                 print(datetime.now(timezone.utc).isoformat(), raw.decode("ascii", "replace").strip(),
                       file=log, flush=True)
-                require(raw.endswith(b"\n"), "串口超时或超长行")
-                line = raw.decode("ascii").strip()
-                if test.seq is None and line == "BOOT stage3":
+                line = report_line(raw, first)
+                first = False
+                if line is None or (test.seq is None and line == "BOOT stage3"):
                     continue
                 before = test.stage
                 test.feed(line)

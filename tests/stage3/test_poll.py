@@ -7,7 +7,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from check_stage3 import Check, A, FAULTS, CONFIG
+from check_stage3 import Check, A, FAULTS, CONFIG, report_line
 from read_sensor import packet, request
 from slave import reply, serve
 
@@ -89,6 +89,16 @@ class Polling(unittest.TestCase):
             c.feed(sample(2, 2, 500))
             with self.assertRaises(ValueError):
                 c.feed(bad)
+
+    def test_mid_line_open(self):
+        tail = b"\xffvalid=0 rx=\r\n"
+        self.assertIsNone(report_line(tail, True))
+        with self.assertRaises(ValueError):
+            report_line(tail, False)
+        with self.assertRaises(ValueError):
+            report_line(b"", True)
+        self.assertEqual(report_line(b"BOOT stage3 IWDG\r\n", True), "BOOT stage3 IWDG")
+        self.assertEqual(report_line(b"S3 seq=1\r\n", True), "S3 seq=1")
 
     def test_filter(self):
         tx = request(CONFIG[2])
